@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "Smart Energy & Power Monitoring IoT API v1.0",
+    "description": "Koleksi endpoint UTS Pemrograman Web Lanjut - Smart Energy IoT REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000/api/v1"
+    },
+    {
+      "key": "device_token",
+      "value": "token_meter_a01_secret_alpha"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "2. List Tariffs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/tariffs"
+      }
+    },
+    {
+      "name": "3. Create Tariff",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category_code\": \"R2-3500VA\",\n  \"rate_per_kwh\": 1699.53,\n  \"description\": \"Tarif Rumah Tangga Menengah 3500 VA\"\n}"
+        },
+        "url": "{{base_url}}/tariffs"
+      }
+    },
+    {
+      "name": "4. List & Search Rooms",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/rooms?q=Kamar"
+      }
+    },
+    {
+      "name": "5. Create Room",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tariff_id\": 1,\n  \"room_code\": \"KOS-B01\",\n  \"name\": \"Kamar B01\",\n  \"floor\": 2,\n  \"max_power_watt\": 1300.0\n}"
+        },
+        "url": "{{base_url}}/rooms"
+      }
+    },
+    {
+      "name": "6. List Smart Meters",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/meters?status=active"
+      }
+    },
+    {
+      "name": "7. Register Smart Meter",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_id\": 1,\n  \"device_serial\": \"PZEM-KOS-B01\",\n  \"firmware_version\": \"v1.2.0\"\n}"
+        },
+        "url": "{{base_url}}/meters"
+      }
+    },
+    {
+      "name": "8. Ingest Power Reading (Trigger Critical Alert)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Device-Token", "value": "{{device_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"meter_id\": 1,\n  \"voltage\": 219.5,\n  \"current\": 6.4,\n  \"power_watt\": 1404.8,\n  \"energy_kwh\": 16.0\n}"
+        },
+        "url": "{{base_url}}/readings"
+      }
+    },
+    {
+      "name": "9. List Power Readings (Pagination & Sort)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/readings?meter_id=1&sort=desc&page=1&per_page=5"
+      }
+    },
+    {
+      "name": "10. List Overload Alerts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/alerts?severity=critical&is_resolved=false"
+      }
+    },
+    {
+      "name": "11. Resolve Overload Alert",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{base_url}}/alerts/1/resolve"
+      }
+    }
+  ]
+}

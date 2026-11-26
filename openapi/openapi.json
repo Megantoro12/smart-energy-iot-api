@@ -1,0 +1,89 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Smart Energy & Power Consumption Monitoring IoT REST API",
+    "version": "1.0.0",
+    "description": "REST API berbasis Python Flask, SQLAlchemy ORM, dan MVC untuk pemantauan konsumsi daya listrik dan deteksi dini overload."
+  },
+  "servers": [
+    { "url": "http://127.0.0.1:5000/api/v1", "description": "Local Development Server" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health Check API",
+        "responses": { "200": { "description": "API berjalan normal" } }
+      }
+    },
+    "/tariffs": {
+      "get": {
+        "summary": "Ambil daftar tarif listrik",
+        "responses": { "200": { "description": "Daftar tarif berhasil diambil" } }
+      },
+      "post": {
+        "summary": "Tambah golongan tarif listrik",
+        "responses": {
+          "201": { "description": "Tarif berhasil dibuat" },
+          "400": { "description": "Validasi gagal" },
+          "409": { "description": "Kode tarif duplikat" }
+        }
+      }
+    },
+    "/rooms": {
+      "get": {
+        "summary": "Ambil daftar ruangan (support ?q=pencarian)",
+        "responses": { "200": { "description": "Daftar ruangan berhasil diambil" } }
+      },
+      "post": {
+        "summary": "Tambah ruangan dan kapasitas daya maksimal",
+        "responses": {
+          "201": { "description": "Ruangan berhasil dibuat" },
+          "400": { "description": "Validasi gagal" }
+        }
+      }
+    },
+    "/meters": {
+      "get": {
+        "summary": "Ambil daftar perangkat Smart Meter (support ?status=active)",
+        "responses": { "200": { "description": "Daftar smart meter berhasil diambil" } }
+      },
+      "post": {
+        "summary": "Registrasi perangkat Smart Meter baru",
+        "responses": { "201": { "description": "Smart meter berhasil didaftarkan" } }
+      }
+    },
+    "/readings": {
+      "get": {
+        "summary": "Riwayat pembacaan daya (support filter, sort, pagination)",
+        "responses": { "200": { "description": "Riwayat pembacaan daya berhasil diambil" } }
+      },
+      "post": {
+        "summary": "Ingest telemetri daya dari Smart Meter (membutuhkan header X-Device-Token)",
+        "responses": {
+          "201": { "description": "Data direkam, estimasi biaya dihitung, dan alert dicek" },
+          "400": { "description": "Input tidak valid" },
+          "401": { "description": "Header X-Device-Token tidak ada" },
+          "403": { "description": "Token perangkat tidak valid" }
+        }
+      }
+    },
+    "/alerts": {
+      "get": {
+        "summary": "Daftar peringatan overload (support ?severity & ?is_resolved)",
+        "responses": { "200": { "description": "Daftar alert berhasil diambil" } }
+      }
+    },
+    "/alerts/{alert_id}/resolve": {
+      "patch": {
+        "summary": "Tandai overload alert sudah ditangani",
+        "parameters": [
+          { "name": "alert_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Alert berhasil di-resolve" },
+          "404": { "description": "Alert tidak ditemukan" }
+        }
+      }
+    }
+  }
+}
